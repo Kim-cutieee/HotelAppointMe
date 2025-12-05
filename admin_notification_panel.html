@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Notification Panel - AppointMe!</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: rgba(57, 14, 16, 0.9);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(45deg, #d4af37, #fff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+        
+        .btn-back {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        .btn-back:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(-5px);
+        }
+        
+        .btn-logout {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-logout:hover {
+            background: #c82333;
+            transform: translateY(-3px);
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 30px;
+        }
+        
+        .sidebar {
+            background: rgba(255, 255, 255, 0.1);
+        
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .sidebar h3 {
+            color: #d4af37;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .nav-links {
+            list-style: none;
+        }
+        
+        .nav-links li {
+            margin-bottom: 10px;
+        }
+        
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .nav-links a:hover {
+            background: rgba(212, 175, 55, 0.2);
+            color: #d4af37;
+            transform: translateX(10px);
+        }
+        
+        .nav-links a.active {
+            background: rgba(212, 175, 55, 0.3);
+            color: #d4af37;
+            border-left: 4px solid #d4af37;
+        }
+        
+        .main-content {
+            background: rgba(255, 255, 255, 0.1);
+         
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .section-title {
+            color: #d4af37;
+            margin-bottom: 25px;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .notification-form {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #d4af37;
+            font-weight: 500;
+        }
+        
+        select, input, textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        select:focus, input:focus, textarea:focus {
+            outline: none;
+            border-color: #d4af37;
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
+        }
+        
+        textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+        
+        .recipient-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .recipient-option {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+        
+        .recipient-option:hover {
+            background: rgba(212, 175, 55, 0.1);
+            border-color: rgba(212, 175, 55, 0.3);
+        }
+        
+        .recipient-option.selected {
+            background: rgba(212, 175, 55, 0.2);
+            border-color: #d4af37;
+        }
+        
+        .recipient-option i {
+            font-size: 1.5rem;
+            color: #d4af37;
+            margin-bottom: 10px;
+        }
+        
+        .btn-send {
+            background: linear-gradient(45deg, #d4af37, #f0c967);
+            color: #1a1a2e;
+            border: none;
+            padding: 16px 40px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .btn-send:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(212, 175, 55, 0.3);
+        }
+        
+        .btn-send:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .notification-history {
+            margin-top: 40px;
+        }
+        
+        .notification-list {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .notification-header {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            padding: 15px 20px;
+            background: rgba(212, 175, 55, 0.2);
+            font-weight: 600;
+            color: #d4af37;
+        }
+        
+        .notification-item {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s;
+        }
+        
+        .notification-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .notification-message {
+            max-width: 300px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .status-delivered {
+            color: #28a745;
+        }
+        
+        .status-failed {
+            color: #dc3545;
+        }
+        
+        .type-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .type-booking {
+            background: rgba(40, 167, 69, 0.2);
+            color: #28a745;
+        }
+        
+        .type-system {
+            background: rgba(0, 123, 255, 0.2);
+            color: #007bff;
+        }
+        
+        .type-alert {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background: rgba(26, 26, 46, 0.95);
+            padding: 40px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+        
+        .success-icon {
+            font-size: 60px;
+            color: #28a745;
+            margin-bottom: 20px;
+        }
+        
+        .error-icon {
+            font-size: 60px;
+            color: #dc3545;
+            margin-bottom: 20px;
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: rgba(40, 167, 69, 0.9);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            display: none;
+            z-index: 1000;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                order: 2;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .notification-header,
+            .notification-item {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            
+            header {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .nav-buttons {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-envelope"></i>
+                <h1>Admin Notification System</h1>
+            </div>
+            <div class="nav-buttons">
+                <a href="Admin_dashboard.html" class="btn btn-back">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+                <button class="btn btn-logout" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </header>
+        
+        <div class="dashboard">
+            <div class="sidebar">
+                <h3><i class="fas fa-bell"></i> Notification Types</h3>
+                <ul class="nav-links">
+                    <li><a href="#" class="active" onclick="showSection('compose')">
+                        <i class="fas fa-edit"></i> Compose Message
+                    </a></li>
+                    <li><a href="#" onclick="showSection('templates')">
+                        <i class="fas fa-file-alt"></i> Email Templates
+                    </a></li>
+                    <li><a href="#" onclick="showSection('history')">
+                        <i class="fas fa-history"></i> Sent History
+                    </a></li>
+                    <li><a href="#" onclick="showSection('users')">
+                        <i class="fas fa-users"></i> User Management
+                    </a></li>
+                    <li><a href="#" onclick="showSection('settings')">
+                        <i class="fas fa-cog"></i> Settings
+                    </a></li>
+                </ul>
+            </div>
+            
+            <div class="main-content">
+                <div id="compose-section" class="section">
+                    <h2 class="section-title"><i class="fas fa-edit"></i> Compose Notification</h2>
+                    
+                    <div class="notification-form">
+                        <form id="notificationForm">
+                            <div class="form-group">
+                                <label for="recipientType">Send To:</label>
+                                <select id="recipientType" onchange="updateRecipientOptions()">
+                                    <option value="single">Single User</option>
+                                    <option value="multiple">Multiple Users</option>
+                                    <option value="all">All Users</option>
+                                    <option value="admins">All Admins</option>
+                                    <option value="specific">Specific Users</option>
+                                </select>
+                            </div>
+                            
+                            <div> id="recipientSelection" class="form-group" style="display: none;">
+                                <label>Select Recipients:</label>
+                                <div id="userList" class="recipient-options">
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="notificationSubject">Subject:</label>
+                                <input type="text" id="notificationSubject" placeholder="Enter notification subject" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="notificationType">Notification Type:</label>
+                                <select id="notificationType">
+                                    <option value="general">General Notification</option>
+                                    <option value="booking">Booking Related</option>
+                                    <option value="system">System Update</option>
+                                    <option value="alert">Important Alert</option>
+                                    <option value="promotion">Special Promotion</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="notificationMessage">Message:</label>
+                                <textarea id="notificationMessage" placeholder="Type your message here..." required></textarea>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="sendEmail" checked>
+                                    Also send as email
+                                </label>
+                            </div>
+                            
+                            <button type="submit" class="btn-send" id="sendButton">
+                                <i class="fas fa-paper-plane"></i>
+                                <span id="sendButtonText">Send Notification</span>
+                                <span>id="sendButtonSpinner" class="spinner" style="display: none;"></span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                
+                <div> id="history-section" class="section" style="display: none;">
+                    <h2 class="section-title"><i class="fas fa-history"></i> Notification History</h2>
+                    
+                    <div class="notification-history">
+                        <div class="notification-list">
+                            <div class="notification-header">
+                                <div>Message</div>
+                                <div>Type</div>
+                                <div>Recipients</div>
+                                <div>Status</div>
+                            </div>
+                            <div id="historyList">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+    
+    <div id="successModal" class="modal">
+        <div class="modal-content">
+            <div class="success-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h3>Notification Sent Successfully!</h3>
+            <p id="successMessage">Your notification has been delivered to all recipients.</p>
+            <button class="btn-send" onclick="closeModal('successModal')">OK</button>
+        </div>
+    </div>
+    
+    <div id="errorModal" class="modal">
+        <div class="modal-content">
+            <div class="error-icon">
+                <i class="fas fa-exclamation-circle"></i>
+            </div>
+            <h3>Notification Failed!</h3>
+            <p id="errorMessage">There was an error sending your notification.</p>
+            <button>class="btn-send" style="background: #dc3545;" onclick="closeModal('errorModal')">OK</button>
+        </div>
+    </div>
+    
+    <div id="toast" class="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">Operation completed successfully!</span>
+    </div>
+    
+    <script>
+        const users = [
+            { id: 1, name: "John Doe", email: "john@example.com", type: "user" },
+            { id: 2, name: "Jane Smith", email: "jane@example.com", type: "user" },
+            { id: 3, name: "Admin User", email: "admin@example.com", type: "admin" }
+        ];
+        
+        let selectedUsers = new Set();
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('notificationForm').addEventListener('submit', sendNotification);
+            updateRecipientOptions();
+            loadNotificationHistory();
+        });
+        
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.style.display = 'none';
+            });
+            
+            document.getElementById(sectionId + '-section').style.display = 'block';
+            
+            document.querySelectorAll('.nav-links a').forEach(link => {
+                link.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+        
+        function updateRecipientOptions() {
+            const recipientType = document.getElementById('recipientType').value;
+            const recipientSelection = document.getElementById('recipientSelection');
+            const userList = document.getElementById('userList');
+            
+            selectedUsers.clear();
+            
+            if (recipientType === 'single' || recipientType === 'multiple' || recipientType === 'specific') {
+                recipientSelection.style.display = 'block';
+                
+                userList.innerHTML = users.map(user => `
+                    <div class="recipient-option" onclick="toggleUserSelection(${user.id})" id="user-${user.id}">
+                        <i class="fas fa-${user.type === 'admin' ? 'user-shield' : 'user'}"></i>
+                        <h4>${user.name}</h4>
+                        <p>${user.email}</p>
+                        <p><small>${user.type.toUpperCase()}</small></p>
+                    </div>
+                `).join('');
+            } else {
+                recipientSelection.style.display = 'none';
+            }
+        }
+        
+        function toggleUserSelection(userId) {
+            const userElement = document.getElementById('user-' + userId);
+            
+            if (selectedUsers.has(userId)) {
+                selectedUsers.delete(userId);
+                userElement.classList.remove('selected');
+            } else {
+                selectedUsers.add(userId);
+                userElement.classList.add('selected');
+            }
+        }
+        
+        async function sendNotification(e) {
+            e.preventDefault();
+            
+            const subject = document.getElementById('notificationSubject').value;
+            const message = document.getElementById('notificationMessage').value;
+            const type = document.getElementById('notificationType').value;
+            const recipientType = document.getElementById('recipientType').value;
+            const sendEmail = document.getElementById('sendEmail').checked;
+            
+            if (!subject || !message) {
+                showError('Please fill in all required fields');
+                return;
+            }
+            
+            if ((recipientType === 'single' || recipientType === 'multiple') && selectedUsers.size === 0) {
+                showError('Please select at least one recipient');
+                return;
+            }
+            
+            const sendButton = document.getElementById('sendButton');
+            const buttonText = document.getElementById('sendButtonText');
+            const spinner = document.getElementById('sendButtonSpinner');
+            
+            buttonText.textContent = 'Sending...';
+            spinner.style.display = 'inline-block';
+            sendButton.disabled = true;
+            
+            try {
+                const response = await simulateAPICall({
+                    subject,
+                    message,
+                    type,
+                    recipientType,
+                    userIds: Array.from(selectedUsers),
+                    sendEmail
+                });
+                
+                if (response.success) {
+                    showSuccess(response.message);
+                    
+                    document.getElementById('notificationForm').reset();
+                    selectedUsers.clear();
+                    updateRecipientOptions();
+                    
+                    loadNotificationHistory();
+                } else {
+                    showError(response.message);
+                }
+            } catch (error) {
+                showError('An error occurred. Please try again.');
+            } finally {
+                buttonText.textContent = 'Send Notification';
+                spinner.style.display = 'none';
+                sendButton.disabled = false;
+            }
+        }
+        
+        function simulateAPICall(data) {
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    resolve({
+                        success: true,
+                        message: `Notification sent to ${data.recipientType === 'all' ? 'all users' : data.userIds.length + ' recipients'}`
+                    });
+                }, 2000);
+            });
+        }
+        
+        function loadNotificationHistory() {
+            const historyList = document.getElementById('historyList');
+            
+            const history = [
+                { id: 1, message: 'System maintenance scheduled', type: 'system', recipients: 'All Users', status: 'delivered', date: '2023-12-01' },
+                { id: 2, message: 'Special promotion: 20% off', type: 'promotion', recipients: '100 users', status: 'delivered', date: '2023-11-28' },
+                { id: 3, message: 'Booking confirmation updates', type: 'booking', recipients: '50 users', status: 'delivered', date: '2023-11-25' },
+                { id: 4, message: 'Payment gateway issues', type: 'alert', recipients: 'All Admins', status: 'failed', date: '2023-11-20' }
+            ];
+            
+            historyList.innerHTML = history.map(item => `
+                <div class="notification-item">
+                    <div class="notification-message">${item.message}</div>
+                    <div>
+                        <span class="type-badge type-${item.type}">${item.type.toUpperCase()}</span>
+                    </div>
+                    <div>${item.recipients}</div>
+                    <div class="status-${item.status}">
+                        ${item.status === 'delivered' ? '✓ Delivered' : '✗ Failed'} on ${item.date}
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function showSuccess(message) {
+            document.getElementById('successMessage').textContent = message;
+            document.getElementById('successModal').style.display = 'flex';
+        }
+        
+        function showError(message) {
+            document.getElementById('errorMessage').textContent = message;
+            document.getElementById('errorModal').style.display = 'flex';
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+        
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            
+            toastMessage.textContent = message;
+            
+            if (type === 'error') {
+                toast.style.background = 'rgba(220, 53, 69, 0.9)';
+            } else {
+                toast.style.background = 'rgba(40, 167, 69, 0.9)';
+            }
+            
+            toast.style.display = 'flex';
+            
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+        
+        function logout() {
+            showToast('Logging out...', 'alert');
+            setTimeout(() => {
+                window.location.href = 'login.html';
+            }, 1500);
+        }
+        
+        window.onclick = function(event) {
+            const modals = ['successModal', 'errorModal'];
+            modals.forEach(modalId => {
+                const modal = document.getElementById(modalId);
+                if (event.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>

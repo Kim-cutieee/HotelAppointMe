@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Booking Appointment</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .booking-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .card-header h2 {
+            margin: 0;
+            font-size: 1.8rem;
+        }
+
+        .card-body {
+            padding: 30px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        @media (max-width: 768px) {
+            .card-body {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #2980b9, #3498db);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #c0392b, #e74c3c);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: linear-gradient(135deg, #e67e22, #f39c12);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(243, 156, 18, 0.4);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .btn-group .btn {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .room-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .room-card {
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .room-card:hover {
+            border-color: #3498db;
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.2);
+        }
+
+        .room-card.selected {
+            border-color: #2ecc71;
+            background-color: rgba(46, 204, 113, 0.1);
+        }
+
+        .room-card h4 {
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+
+        .room-card p {
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 24px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .confirmation-badge {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            display: inline-block;
+            font-weight: 600;
+            margin: 10px 0;
+        }
+
+        .result-details {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .result-row:last-child {
+            border-bottom: none;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            display: none;
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .alert-danger {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .alert-info {
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .social-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .social-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            transition: transform 0.3s;
+        }
+
+        .social-btn:hover {
+            transform: translateY(-3px);
+        }
+
+        .social-facebook { background: #3b5998; }
+        .social-instagram { background: #e4405f; }
+        .social-twitter { background: #1da1f2; }
+        .social-whatsapp { background: #25d366; }
+        .social-email { background: #3498db; }
+
+        .testimonial-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .testimonial-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .testimonial-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            border-left: 4px solid #3498db;
+        }
+
+        .testimonial-text {
+            font-style: italic;
+            margin-bottom: 10px;
+        }
+
+        .testimonial-author {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Hotel Booking Appointment</h1>
+        </div>
+
+        <!-- Main Booking Card -->
+        <div class="booking-card">
+            <div class="card-header">
+                <h2>Book Your Stay</h2>
+                <p>Fill in your details to reserve your perfect room</p>
+            </div>
+            
+            <div class="card-body">
+                <!-- Left Column - Personal Information -->
+                <div>
+                    <h3>Personal Information</h3>
+                    
+                    <div class="form-group">
+                        <label for="name">Full Name *</label>
+                        <input type="text" id="name" class="form-control" placeholder="Enter your full name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email Address *</label>
+                        <input type="email" id="email" class="form-control" placeholder="your@email.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone">Phone Number *</label>
+                        <input type="tel" id="phone" class="form-control" placeholder="+1 (555) 123-4567" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="adults">Number of Adults *</label>
+                        <input type="number" id="adults" class="form-control" min="1" max="10" value="2" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="children">Number of Children</label>
+                        <input type="number" id="children" class="form-control" min="0" max="10" value="0">
+                    </div>
+                </div>
+
+                <!-- Right Column - Booking Details -->
+                <div>
+                    <h3>Booking Details</h3>
+
+                    <div class="form-group">
+                        <label>Select Room Type *</label>
+                        <div class="room-grid" id="roomTypeContainer">
+                            <!-- Room options will be populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="date">Check-in Date</label>
+                            <input type="date" id="date" class="form-control" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="time">Check-in Time</label>
+                            <input type="time" id="time" class="form-control" value="15:00">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="requests">Special Requests</label>
+                        <textarea id="requests" class="form-control" rows="4" placeholder="Any special requests or preferences..."></textarea>
+                    </div>
+
+                    <!-- Alerts -->
+                    <div id="successAlert" class="alert alert-success"></div>
+                    <div id="errorAlert" class="alert alert-danger"></div>
+                    <div id="infoAlert" class="alert alert-info"></div>
+
+                    <!-- Loading Spinner -->
+                    <div id="loading" class="loading">
+                        <div class="spinner"></div>
+                        <p>Processing your booking...</p>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-primary" onclick="submitBooking()">
+                            Book Now
+                        </button>
+                        <button type="button" class="btn btn-danger" onclick="clearForm()">
+                            Clear Form
+                        </button>
+                        <button type="button" class="btn btn-warning" onclick="redirectToHome()">
+                            Back to Home
+                        </button>
+                    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmationModal" class="modal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal()">×</button>
+            <div id="modalContent">
+                <!-- Modal content will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize the form
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeForm();
+            setupDatePicker();
+        });
+
+        // Room types data
+        const roomTypes = [
+            { id: 'single', name: 'Single Room', price: 129, description: 'Perfect for solo travelers' },
+            { id: 'double', name: 'Double Room', price: 189, description: 'Ideal for couples' },
+            { id: 'suite', name: 'Suite', price: 299, description: 'Luxury suite with living area' },
+            { id: 'deluxe', name: 'Deluxe Suite', price: 399, description: 'Premium suite with balcony' },
+            { id: 'meeting-room', name: 'Meeting Room', price: 199, description: 'Business meetings up to 10 people' },
+            { id: 'conference-room', name: 'Conference Room', price: 499, description: 'Large conferences up to 50 people' },
+            { id: 'vip-meeting-room', name: 'VIP Meeting Room', price: 299, description: 'Executive meetings with privacy' },
+            { id: 'events-room', name: 'Events Room', price: 799, description: 'Weddings and special events' }
+        ];
+
+        // Testimonials data
+        const testimonials = [
+            { text: "Absolutely wonderful stay! The staff was incredibly helpful and the room was spotless.", author: "Sarah Johnson", rating: 5 },
+            { text: "Best hotel experience I've had in years. The amenities were top-notch and the location was perfect.", author: "Michael Chen", rating: 5 },
+            { text: "The attention to detail was impressive. Will definitely be returning for our anniversary next year!", author: "Emma Rodriguez", rating: 4 },
+            { text: "Outstanding service from check-in to check-out. The breakfast buffet was delicious!", author: "David Wilson", rating: 5 }
+        ];
+
+        function initializeForm() {
+            // Set minimum date to today
+            const dateInput = document.getElementById('date');
+            const today = new Date().toISOString().split('T')[0];
+            dateInput.min = today;
+            dateInput.value = today;
+
+            // Populate room types
+            const roomContainer = document.getElementById('roomTypeContainer');
+            roomTypes.forEach(room => {
+                const roomCard = document.createElement('div');
+                roomCard.className = 'room-card';
+                roomCard.innerHTML = `
+                    <h4>${room.name}</h4>
+                    <p>$${room.price}/night</p>
+                    <p><small>${room.description}</small></p>
+                `;
+                roomCard.addEventListener('click', () => selectRoom(room.id));
+                roomContainer.appendChild(roomCard);
+            });
+
+            // Select first room by default
+            if (roomTypes.length > 0) {
+                selectRoom(roomTypes[0].id);
+            }
+
+            // Populate testimonials
+            const testimonialGrid = document.querySelector('.testimonial-grid');
+            testimonials.forEach(testimonial => {
+                const card = document.createElement('div');
+                card.className = 'testimonial-card';
+                card.innerHTML = `
+                    <div class="testimonial-text">"${testimonial.text}"</div>
+                    <div class="testimonial-author">- ${testimonial.author}</div>
+                    <div>${'★'.repeat(testimonial.rating)}${'☆'.repeat(5 - testimonial.rating)}</div>
+                `;
+                testimonialGrid.appendChild(card);
+            });
+        }
+
+        function setupDatePicker() {
+            const dateInput = document.getElementById('date');
+            const now = new Date();
+            const maxDate = new Date();
+            maxDate.setFullYear(now.getFullYear() + 1);
+            dateInput.max = maxDate.toISOString().split('T')[0];
+        }
+
+        function selectRoom(roomId) {
+            // Remove selected class from all rooms
+            document.querySelectorAll('.room-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+
+            // Add selected class to clicked room
+            const selectedCard = document.querySelector(`.room-card:nth-child(${roomTypes.findIndex(r => r.id === roomId) + 1})`);
+            if (selectedCard) {
+                selectedCard.classList.add('selected');
+            }
+
+            // Store selected room
+            document.getElementById('roomTypeContainer').dataset.selected = roomId;
+        }
+
+        function getSelectedRoom() {
+            const selectedId = document.getElementById('roomTypeContainer').dataset.selected;
+            return roomTypes.find(room => room.id === selectedId) || roomTypes[0];
+        }
+
+        function validateForm() {
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const date = document.getElementById('date').value;
+
+            if (!name) {
+                showError('Please enter your full name');
+                return false;
+            }
+
+            if (!email) {
+                showError('Please enter your email address');
+                return false;
+            }
+
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                showError('Please enter a valid email address');
+                return false;
+            }
+
+            if (!phone) {
+                showError('Please enter your phone number');
+                return false;
+            }
+
+            if (!date) {
+                showError('Please select a check-in date');
+                return false;
+            }
+
+            return true;
+        }
+
+        function submitBooking() {
+            if (!validateForm()) return;
+
+            // Show loading spinner
+            document.getElementById('loading').style.display = 'block';
+            hideAlerts();
+
+            // Get form data
+            const bookingData = {
+                name: document.getElementById('name').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                phone: document.getElementById('phone').value.trim(),
+                roomType: getSelectedRoom().id,
+                date: document.getElementById('date').value,
+                time: document.getElementById('time').value,
+                adults: parseInt(document.getElementById('adults').value) || 1,
+                children: parseInt(document.getElementById('children').value) || 0,
+                requests: document.getElementById('requests').value.trim()
+            };
+
+            // Generate confirmation number
+            const confirmationNumber = 'H' + new Date().getFullYear() + 
+                String(new Date().getMonth() + 1).padStart(2, '0') + 
+                String(new Date().getDate()).padStart(2, '0') + 
+                Math.floor(1000 + Math.random() * 9000);
+
+            // Simulate API call with setTimeout
+            setTimeout(() => {
+                document.getElementById('loading').style.display = 'none';
+
+                // Simulate successful booking
+                const response = {
+                    success: true,
+                    message: 'Booking confirmed successfully!',
+                    confirmation_number: confirmationNumber,
+                    email_sent: true,
+                    booking_id: 'BK' + Date.now(),
+                    booking_details: bookingData
+                };
+
+                if (response.success) {
+                    showConfirmation(response);
+                    showSuccess('Booking confirmed! Check your email for details.');
+                } else {
+                    showError('Booking failed. Please try again.');
+                }
+            }, 2000);
+        }
+
+        function showConfirmation(response) {
+            const modal = document.getElementById('confirmationModal');
+            const modalContent = document.getElementById('modalContent');
+            const selectedRoom = getSelectedRoom();
+
+            modalContent.innerHTML = `
+                <h2>Booking Confirmed! 🎉</h2>
+                <div class="confirmation-badge">Confirmation #: ${response.confirmation_number}</div>
+                
+                <div class="result-details">
+                    <div class="result-row">
+                        <span>Guest Name:</span>
+                        <span><strong>${response.booking_details.name}</strong></span>
+                    </div>
+                    <div class="result-row">
+                        <span>Room Type:</span>
+                        <span>${selectedRoom.name}</span>
+                    </div>
+                    <div class="result-row">
+                        <span>Check-in Date:</span>
+                        <span>${formatDate(response.booking_details.date)}</span>
+                    </div>
+                    <div class="result-row">
+                        <span>Check-in Time:</span>
+                        <span>${response.booking_details.time}</span>
+                    </div>
+                    <div class="result-row">
+                        <span>Total Guests:</span>
+                        <span>${response.booking_details.adults} Adults, ${response.booking_details.children} Children</span>
+                    </div>
+                    <div class="result-row">
+                        <span>Total Cost:</span>
+                        <span><strong>$${selectedRoom.price * (response.booking_details.adults || 1)}</strong></span>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin: 20px 0;">
+                    <p>An email confirmation has been sent to:</p>
+                    <p><strong>${response.booking_details.email}</strong></p>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn btn-success" onclick="printConfirmation()">Print Confirmation</button>
+                    <button class="btn btn-primary" onclick="shareBooking('${response.confirmation_number}')">Share Booking</button>
+                    <button class="btn btn-warning" onclick="redirectToHome()">Back to Home</button>
+                    <button class="btn" style="background: #95a5a6; color: white;" onclick="closeModal()">Close</button>
+                </div>
+            `;
+
+            modal.style.display = 'flex';
+        }
+
+        function redirectToHome() {
+            // Redirect to index.php
+            window.location.href ='index.html';
+        }
+
+        function clearForm() {
+            if (!confirm('Are you sure you want to clear all form data?')) return;
+
+            document.getElementById('name').value = '';
+            document.getElementById('email').value = '';
+            document.getElementById('phone').value = '';
+            document.getElementById('adults').value = '2';
+            document.getElementById('children').value = '0';
+            document.getElementById('date').value = new Date().toISOString().split('T')[0];
+            document.getElementById('time').value = '15:00';
+            document.getElementById('requests').value = '';
+            
+            // Reset room selection
+            document.querySelectorAll('.room-card').forEach(card => card.classList.remove('selected'));
+            if (roomTypes.length > 0) {
+                selectRoom(roomTypes[0].id);
+            }
+
+            hideAlerts();
+            showInfo('Form cleared successfully.');
+        }
+
+        function shareBooking(confirmationNumber) {
+            const bookingData = {
+                name: document.getElementById('name').value.trim(),
+                room: getSelectedRoom().name,
+                date: formatDate(document.getElementById('date').value)
+            };
+
+            const message = `I've booked a stay at Grand Plaza Hotel! Confirmation: ${confirmationNumber}\n` +
+                          `Name: ${bookingData.name}\n` +
+                          `Room: ${bookingData.room}\n` +
+                          `Check-in: ${bookingData.date}\n\n` +
+                          `Book your stay at: ${window.location.href}`;
+
+            if (navigator.share) {
+                navigator.share({
+                    title: 'My Hotel Booking',
+                    text: message,
+                    url: window.location.href
+                });
+            } else {
+                // Fallback: Copy to clipboard
+                navigator.clipboard.writeText(message).then(() => {
+                    showSuccess('Booking details copied to clipboard!');
+                });
+            }
+        }
+
+        function shareWhatsApp() {
+            const message = `Hi! I'm interested in booking at Grand Plaza Hotel. Can you help me with room availability?`;
+            const url = `https://wa.me/15551234567?text=${encodeURIComponent(message)}`;
+            window.open(url, '_blank');
+        }
+
+        function sendTestEmail() {
+            const email = document.getElementById('email').value.trim() || 'test@example.com';
+            const subject = 'Test Email from Grand Plaza Hotel';
+            const body = 'This is a test email from the Grand Plaza Hotel booking system.';
+            
+            window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        }
+
+        function printConfirmation() {
+            const printContent = document.getElementById('modalContent').innerHTML;
+            const originalContent = document.body.innerHTML;
+            
+            document.body.innerHTML = `
+                <div style="padding: 20px; font-family: Arial, sans-serif;">
+                    <h1 style="text-align: center; color: #2c3e50;">Grand Plaza Hotel</h1>
+                    <hr>
+                    ${printContent}
+                    <div style="margin-top: 30px; text-align: center; font-size: 12px; color: #666;">
+                        Printed on: ${new Date().toLocaleString()}
+                    </div>
+                </div>
+            `;
+            
+            window.print();
+            document.body.innerHTML = originalContent;
+            window.location.reload();
+        }
+
+        function closeModal() {
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.style.display = 'none';
+            });
+        }
+
+        function showSuccess(message) {
+            const alert = document.getElementById('successAlert');
+            alert.textContent = message;
+            alert.style.display = 'block';
+            setTimeout(() => alert.style.display = 'none', 5000);
+        }
+
+        function showError(message) {
+            const alert = document.getElementById('errorAlert');
+            alert.textContent = message;
+            alert.style.display = 'block';
+            setTimeout(() => alert.style.display = 'none', 5000);
+        }
+
+        function showInfo(message) {
+            const alert = document.getElementById('infoAlert');
+            alert.textContent = message;
+            alert.style.display = 'block';
+            setTimeout(() => alert.style.display = 'none', 3000);
+        }
+
+        function hideAlerts() {
+            document.querySelectorAll('.alert').forEach(alert => {
+                alert.style.display = 'none';
+            });
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                closeModal();
+            }
+        };
+
+        // Add keyboard shortcuts
+        document.addEventListener('keydown', function(event) {
+            // Ctrl + Enter to submit
+            if (event.ctrlKey && event.key === 'Enter') {
+                submitBooking();
+            }
+            // Esc to close modal
+            if (event.key === 'Escape') {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
